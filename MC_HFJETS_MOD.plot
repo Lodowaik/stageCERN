@@ -2,8 +2,7 @@
 # MC_HFJETS_MOD.plot
 # Plot configuration for Rivet analysis MC_HFJETS_MOD
 # ============================================================
-
-
+#
 # ============================================================
 # LEPTONS
 # ============================================================
@@ -51,6 +50,7 @@ YLabel=$1/\sigma\,d\sigma/dp_T$ [GeV$^{-1}$]
 Title=C-hadron transverse-momentum fraction
 XLabel=$p_T^{c\text{-hadron}}/p_T^{c\text{-jet}}$
 YLabel=$1/\sigma\,d\sigma/dx$
+LogY = 0
 # END PLOT
 
 
@@ -58,6 +58,7 @@ YLabel=$1/\sigma\,d\sigma/dx$
 Title=C-hadron energy fraction
 XLabel=$E^{c\text{-hadron}}/E^{c\text{-jet}}$
 YLabel=$1/\sigma\,d\sigma/dx$
+LogY = 0
 # END PLOT
 
 
@@ -83,6 +84,7 @@ YLabel=$1/\sigma\,d\sigma/dp_T$ [GeV$^{-1}$]
 Title=B-hadron transverse-momentum fraction
 XLabel=$p_T^{b\text{-hadron}}/p_T^{b\text{-jet}}$
 YLabel=$1/\sigma\,d\sigma/dx$
+LogY = 0
 # END PLOT
 
 
@@ -90,6 +92,7 @@ YLabel=$1/\sigma\,d\sigma/dx$
 Title=B-hadron energy fraction
 XLabel=$E^{b\text{-hadron}}/E^{b\text{-jet}}$
 YLabel=$1/\sigma\,d\sigma/dx$
+LogY = 0
 # END PLOT
 
 
@@ -319,12 +322,14 @@ YLabel=$1/\sigma\,d\sigma/dp_T$ [GeV$^{-1}$]
 Title=Reconstructed hadronic W mass with $\chi_{W}^2 < 1.3$
 XLabel=$m_W$ [GeV]
 YLabel=$1/N\,dN/dm_W$
+LogY = 0
 # END PLOT
 
 # BEGIN PLOT /MC_HFJETS_MOD/W_mass_Wchi2
 Title=Reconstructed hadronic W mass with $\chi_{W}^2$
 XLabel=$m_W$ [GeV]
 YLabel=$1/N\,dN/dm_W$
+LogY = 0
 # END PLOT
 
 # BEGIN PLOT /MC_HFJETS_MOD/W_chi2
@@ -343,12 +348,14 @@ YLabel=$1/N\,dN/d\chi^2$
 Title=Reconstructed hadronic W mass with $\chi_{Wt}^2$
 XLabel=$m_W$ [GeV]
 YLabel=$1/N\,dN/dm_W$
+LogY = 0
 # END PLOT
 
 # BEGIN PLOT /MC_HFJETS_MOD/W_mass_Wtchi2max1
 Title=Reconstructed hadronic W mass with $\chi_{Wt}^2 < 1.3$
 XLabel=$m_W$ [GeV]
 YLabel=$1/N\,dN/dm_W$
+LogY = 0
 # END PLOT
 
 # BEGIN PLOT /MC_HFJETS_MOD/W_pT
@@ -383,6 +390,19 @@ YLabel=$1/\sigma\,d\sigma/d|\Delta\phi|$
 Title=b-jet mass
 XLabel=$m_{b\text{-jet}}$ [GeV]
 YLabel=$1/\sigma\,d\sigma/dm$ [GeV$^{-1}$]
+LogY = 0
+# END PLOT
+
+# BEGIN PLOT /MC_HFJETS_MOD/Ntracks_bjet
+Title=Number of tracks in a b-jet
+XLabel=$N_{tracks}$ 
+YLabel=$1/\sigma\,d\sigma/dN$
+# END PLOT
+
+# BEGIN PLOT /MC_HFJETS_MOD/mtracks_bjet
+Title=Invariant mass of the tracks in a b-jet
+XLabel=$m_{tracks}$
+YLabel=$1/\sigma\,d\sigma/dm$ [GeV$^{-1}$]
 # END PLOT
 
 # BEGIN PLOT /MC_HFJETS_MOD/lcjet_mass
@@ -395,6 +415,7 @@ YLabel=$1/\sigma\,d\sigma/dm$ [GeV$^{-1}$]
 Title=Reconstructed hadronic top mass
 XLabel=$m_{top}$
 YLabel=$1/\sigma\,d\sigma/dm$ [GeV$^{-1}$]
+LogY = 0
 # END PLOT
 
 # BEGIN PLOT /MC_HFJETS_MOD/N_addjets
