@@ -97,22 +97,24 @@ namespace Rivet {
       book(_h_W_pT, "W_pT", logspace(50, 5.0, 650.0)); //questo e 
       //sqguente istogramma sono già presenti in TTBAR, ma voglio vedere se 
       //identificanod il W in questo modo (con questi tagli ecc) cambia qualcosa
-      book(_h_t_mass, "t_mass", 150, 130, 430);
+      book(_h_t_mass, "t_mass", 150, 130, 250);
       book(_h_njets, "jet_multiplicity", 11, -0.5, 10.5);
       book(_h_N_addjets ,"N_addjets", 5, -0.5, 4.5);
     //per ora questo lo silenzio
     //book(_h_pT_N_addjets, "pT_N_addjets",  linspace(5, 0, 20, false) + logspace(25, 20, 200));
       book(_h_Wt_chi2, "Wt_chi2", 50, 0., 8.0);
       book(_h_W_chi2, "W_chi2", 50, 0., 8.0);
-      book(_h_W_mass_Wtchi2, "W_mass_Wtchi2", 75, 30, 180);
-      book(_h_W_mass_Wchi2, "W_mass_Wchi2", 75, 30, 180);
-      book(_h_W_mass_Wtchi2max1, "W_mass_Wtchi2max1", 75, 30, 180);
-      book(_h_W_mass_Wchi2max1, "W_mass_Wchi2max1", 75, 30, 180);
+      book(_h_W_mass_Wtchi2, "W_mass_Wtchi2", 75, 30, 160);
+      book(_h_W_mass_Wchi2, "W_mass_Wchi2", 75, 30, 160);
+      book(_h_W_mass_Wtchi2max1, "W_mass_Wtchi2max1", 75, 30, 160);
+      book(_h_W_mass_Wchi2max1, "W_mass_Wchi2max1", 75, 30, 160);
 
       book(_h_jetlW_1_jetlW_2_dR, "jetlW_1_jetlW_2_dR", 20, 0.0, 7.0);
       book(_h_jetlW_1_jetlW_2_deta, "jetlW_1_jetlW_2_deta", 20, 0.0, 7.0);
       book(_h_jetlW_1_jetlW_2_dphi, "jetlW_1_jetlW_2_dphi", 20, 0.0, M_PI);
-
+      
+      book(_h_Ntracks_bjet, "Ntracks_bjet", 25, 5.5, 35.5);
+      book(_h_mtracks_bjet, "mtracks_bjet", 25, 0.2, 5); //il b jet ha al massimo 4.5 GeV di massa invariante, che è la massa del b
  } //ok fin qui dovremmo essere a posto con le parentesi
 
 
@@ -330,8 +332,22 @@ else if(!isBJet && !isCJet)
     light_jets.push_back(j);
     }
 
+const Particles tracks =
+    apply<ChargedFinalState>(event, "CFS").particles();
+
+FourMomentum mtracks = 0;
 for (const Jet* jet : b_jets) {
-       _h_bjet_mass->fill(jet->mass()/GeV);}
+       _h_bjet_mass->fill(jet->mass()/GeV);
+       int Ntracks = 0;
+    for (const Particle& track : tracks) {
+
+        if (deltaR(jet, track) < 0.4)
+            ++Ntracks;
+	    mtracks = mtracks + track->mass()/GeV;
+    }
+       _h_Ntracks_bjet->fill(Ntracks);
+       _h_mtracks_bjet->fill(mtracks);
+}
 for (const Jet* jet : light_jets) {
        _h_lcjet_mass->fill(jet->mass()/GeV);}
 for (const Jet* jet : c_jets) {
@@ -427,15 +443,15 @@ for (size_t b = a + 1; b < good_jets.size(); ++b)
     }
 }
 // UNA SOLA entry per evento
-if (isfinite(bestChi2_Wt) && bestJ1 && bestJ2 && bestB) {
+if (isfinite(bestChi2_Wt) && bestJ1 && bestJ2 && bestB && isSemilepton) {
     _h_Wt_chi2->fill(bestChi2_Wt);
 }      
-if (isfinite(bestChi2_W) && bestJ1_W && bestJ2_W) {
+if (isfinite(bestChi2_W) && bestJ1_W && bestJ2_W && isSemilepton) {
 	_h_W_chi2->fill(bestChi2_W); }
       // Check that both jets are not overlapped, and populate the W jets list
       vector<const Jet*> W_jets;
       const bool hasGoodWJet = bestJ1 != NULL && bestJ2 != NULL && bestJ1 != bestJ2;
-      if (hasGoodWJet) {
+      if (hasGoodWJet && isSemilepton) {
   //qui in precedenza c'era tutto un blocco che richiedeva che i due bestJ fossero separati da DeltaR maggiore o uguale a 0.8 da un qualunque altro jet di alljet. Ma dato che nella selezione di alljet ci sono tutti i jet con pT superiore a 7 GeV, questa cosa è pericolosa perché rischia di ammazzarmi un sacco di Wjets. Meglio quindi togliere quella selezione e tenere solo la richiesta che i due Wjets non coincidano. 
           W_jets.push_back(bestJ1);
           W_jets.push_back(bestJ2);
@@ -449,7 +465,7 @@ if (isfinite(bestChi2_W) && bestJ1_W && bestJ2_W) {
       }
      
 const bool hasGoodWJet_new = bestJ1_W != NULL && bestJ2_W != NULL && bestJ1_W != bestJ2_W;
-      if (hasGoodWJet_new) {
+      if (hasGoodWJet_new && isSemilepton) {
           W_jets.push_back(bestJ1_W);
           W_jets.push_back(bestJ2_W);
           W_reco = W_jets[0]->momentum() + W_jets[1]->momentum();
@@ -462,7 +478,7 @@ const bool hasGoodWJet_new = bestJ1_W != NULL && bestJ2_W != NULL && bestJ1_W !=
   //anche qui le parentesi potrebbero essere giuste
 
       //agiunto il 31 agosto:
-       if (W_jets.size() > 1) {
+       if (W_jets.size() > 1 && isSemilepton) {
         const FourMomentum W = W_jets[0]->momentum() + W_jets[1]->momentum();
        //amen la ridichiaro tanto è una variabile interna al loop
        //ordunque non dovrebbe dare problemi 
@@ -486,7 +502,7 @@ const bool hasGoodWJet_new = bestJ1_W != NULL && bestJ2_W != NULL && bestJ1_W !=
 		       N_addjets = std::max(0, int(good_jets.size()) - 6);}
 	_h_N_addjets->fill(N_addjets);		      	
 
-      if (W_jets.size() > 1) {
+      if (W_jets.size() > 1 && isSemilepton) {
           _h_jetlW_1_jetlW_2_dR->fill(deltaR(W_jets[0]->momentum(), W_jets[1]->momentum()));
           _h_jetlW_1_jetlW_2_deta->fill(fabs(W_jets[0]->eta() - W_jets[1]->eta()));
           _h_jetlW_1_jetlW_2_dphi->fill(deltaPhi(W_jets[0]->momentum(), W_jets[1]->momentum()));
@@ -571,7 +587,7 @@ const bool hasGoodWJet_new = bestJ1_W != NULL && bestJ2_W != NULL && bestJ1_W !=
           _p_Wjets_Psi[ipt]->fill(rcenter, psival);
         }
       }
-      	if (W_jets.size()) 
+      	if (W_jets.size() && isSemilepton) 
 	for (const Jet* wjet : W_jets) {
                  double W_num = 0., W_den = 0.;
             long N_charged = 0;
@@ -599,7 +615,7 @@ const bool hasGoodWJet_new = bestJ1_W != NULL && bestJ2_W != NULL && bestJ1_W !=
 	    _h_W_mass_Wtchi2, _h_W_mass_Wchi2, _h_W_mass_Wtchi2max1, 	
 	    _h_W_mass_Wchi2max1, _h_jetlW_1_jetlW_2_dR,
             _h_jetlW_1_jetlW_2_deta, _h_jetlW_1_jetlW_2_dphi,
-	    _h_njets});
+	    _h_njets, _h_Ntracks_bjet, _h_mtracks_bjet});
       //, _p_Wjets_rho, _p_Wjets_Psi, _p_b_rho, _p_b_Psi}); //questi sono Profile1D, non vanno normalizzati a mano
    }
 
@@ -616,7 +632,7 @@ const bool hasGoodWJet_new = bestJ1_W != NULL && bestJ2_W != NULL && bestJ1_W !=
     Histo1DPtr _h_W_mass_Wtchi2, _h_W_mass_Wchi2, _h_W_mass_Wtchi2max1;
     Histo1DPtr _h_W_mass_Wchi2max1, _h_jetlW_1_jetlW_2_dR;
     Histo1DPtr _h_jetlW_1_jetlW_2_deta, _h_jetlW_1_jetlW_2_dphi;
-    Histo1DPtr _h_njets;
+    Histo1DPtr _h_njets, _h_Ntracks_bjet, _h_mtracks_bjet;
     Profile1DPtr _p_b_rho[7];//inizio aggiunta mia
     Profile1DPtr _p_Wjets_rho[7];
     Profile1DPtr _p_b_Psi[7];
