@@ -17,6 +17,7 @@
 #include <limits> //serve per inizializzare il chi2 a infinito
 #include <sstream> //serve per il ciclo in cui do un titolo agli istogrammi di rho e psi
 #include <algorithm> //per std::max
+#include "Rivet/Projections/ChargedFinalState.hh"
 
 namespace Rivet {
 
@@ -65,6 +66,15 @@ namespace Rivet {
       declare(muon_fs, "MUON_FS");
       //fine blocco aggiunto
       
+      //Per le tracce nei bjet:
+      declare(
+    ChargedFinalState(
+        Cuts::abseta < 2.5 &&
+        Cuts::pT > 500*MeV
+    ),
+    "CFS"
+    ); //fine blocco aggiunto per le tracce nei bjet
+
       book(_h_pT_muon, "pT_muon", linspace(5, 0, 20, false) + logspace(25, 20, 200));
       book(_h_pT_electron, "pT_electron", linspace(5, 0, 20, false) + logspace(25, 20, 200));
       book(_h_pT_lepton, "pT_lepton", linspace(5, 0, 20, false) + logspace(25, 20, 200)); 
@@ -113,8 +123,8 @@ namespace Rivet {
       book(_h_jetlW_1_jetlW_2_deta, "jetlW_1_jetlW_2_deta", 20, 0.0, 7.0);
       book(_h_jetlW_1_jetlW_2_dphi, "jetlW_1_jetlW_2_dphi", 20, 0.0, M_PI);
       
-      book(_h_Ntracks_bjet, "Ntracks_bjet", 25, 5.5, 35.5);
-      book(_h_mtracks_bjet, "mtracks_bjet", 25, 0.2, 5); //il b jet ha al massimo 4.5 GeV di massa invariante, che è la massa del b
+      book(_h_Ntracks_bjet, "Ntracks_bjet", 41, -0.5, 40.5);
+      book(_h_mtracks_bjet, "mtracks_bjet", 35, 0, 15); 
  } //ok fin qui dovremmo essere a posto con le parentesi
 
 
@@ -335,18 +345,19 @@ else if(!isBJet && !isCJet)
 const Particles tracks =
     apply<ChargedFinalState>(event, "CFS").particles();
 
-FourMomentum mtracks = 0;
+
 for (const Jet* jet : b_jets) {
        _h_bjet_mass->fill(jet->mass()/GeV);
        int Ntracks = 0;
+       FourMomentum mtracks;
     for (const Particle& track : tracks) {
 
-        if (deltaR(jet, track) < 0.4)
+        if (deltaR(*jet, track) < 0.4)
             ++Ntracks;
-	    mtracks = mtracks + track->mass()/GeV;
+	    mtracks += track.momentum();
     }
        _h_Ntracks_bjet->fill(Ntracks);
-       _h_mtracks_bjet->fill(mtracks);
+       _h_mtracks_bjet->fill(mtracks.mass()/GeV);
 }
 for (const Jet* jet : light_jets) {
        _h_lcjet_mass->fill(jet->mass()/GeV);}
