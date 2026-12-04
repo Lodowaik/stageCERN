@@ -69,9 +69,13 @@ namespace Rivet {
       //
      // if (_mode < 2) { // these rely on a hadronic W being part of the ttbar decay
         book(_h_W_pT, pre + "W_pT", logspace(50, 5.0, 650.0)); //riga aggiunta da me
-	book(_h_W_mass, pre + "W_mass", 75, 30, 180);
-        book(_h_t_mass, pre + "t_mass", 150, 130, 430);
-        book(_h_t_mass_W_cut, pre + "t_mass_W_cut", 150, 130, 430);
+	book(_h_W_mass_Wtchi2, pre + "W_mass_Wtchi2", 75, 30, 180);
+        book(_h_W_mass_Wchi2, pre + "W_mass_Wchi2", 75, 30, 180);
+	book(_h_W_mass_Wtchi2max1, pre + "W_mass_Wtchi2max1", 75, 30, 180);
+	book(_h_W_mass_Wchi2max1, pre + "W_mass_Wchi2max1", 75, 30, 180);
+
+       	book(_h_t_mass, pre + "t_mass", 150, 130, 290);
+        book(_h_t_mass_W_cut, pre + "t_mass_W_cut", 150, 130, 290);
         book(_h_t_pT_W_cut, pre + "t_pT_W_cut", logspace(100, 5.0, 1000.));
         book(_h_jetb_1_W_dR,  pre + "jetb_1_W_dR", 20, 0.0, 7.0);
         book(_h_jetb_1_W_deta, pre + "jetb_1_W_deta", 20, 0.0, 7.0);
@@ -329,11 +333,17 @@ if (isfinite(bestChi2_Wt)) {
     t_reco = W_reco + bestB->momentum();    
     _h_Wt_chi2->fill(bestChi2_Wt);
     _h_W_pT->fill(W_reco.pT()/GeV);
-        _h_W_mass->fill(W_reco.mass()/GeV);
+        _h_W_mass_Wtchi2->fill(W_reco.mass()/GeV);
         _h_t_mass->fill(t_reco.mass()/GeV);
         _h_t_pT->fill(t_reco.pT()/GeV);
+	if (bestChi2_Wt<1.3) {
+		_h_W_mass_Wtchi2max1->fill(W_reco.mass()/GeV);}
 }  
-if (isfinite(bestChi2_W))  {_h_W_chi2->fill(bestChi2_W);}   
+if (isfinite(bestChi2_W))  {_h_W_chi2->fill(bestChi2_W);
+       W_reco = bestJ1_W->momentum() + bestJ2_W->momentum();
+       _h_W_mass_Wchi2->fill(W_reco.mass()/GeV);
+       if (bestChi2_W<1.3) { _h_W_mass_Wchi2max1->fill(W_reco.mass()/GeV);}
+}   
      //FINE BLOCCO IDENTIFICAZIONE DI W E TOP ATTRAVERSO IL CHI2
      //
 
@@ -447,7 +457,10 @@ if (isfinite(bestChi2_W))  {_h_W_chi2->fill(bestChi2_W);}
     safeNormalize(_h_t_mass);
     safeNormalize(_h_t_mass_W_cut);
     safeNormalize(_h_t_pT_W_cut);
-    safeNormalize(_h_W_mass);
+    safeNormalize(_h_W_mass_Wtchi2);
+    safeNormalize(_h_W_mass_Wtchi2max1);
+    safeNormalize(_h_W_mass_Wchi2max1);
+    safeNormalize(_h_W_mass_Wchi2);
     }
    
     /// @}
@@ -468,7 +481,7 @@ if (isfinite(bestChi2_W))  {_h_W_chi2->fill(bestChi2_W);}
     /// @{
     Histo1DPtr  _h_njets, _h_jet_1_pT, _h_jet_2_pT, _h_jet_3_pT;
     Histo1DPtr  _h_jet_4_pT, _h_jet_HT, _h_bjet_1_pT, _h_bjet_2_pT;
-    Histo1DPtr  _h_ljet_1_pT, _h_ljet_2_pT, _h_tt_mass, _h_W_pT, _h_W_mass;
+    Histo1DPtr  _h_ljet_1_pT, _h_ljet_2_pT, _h_tt_mass, _h_W_pT, _h_W_mass_Wtchi2;
     Histo1DPtr  _h_t_mass,_h_t_mass_W_cut, _h_t_pT, _h_t_pT_W_cut;
     Histo1DPtr  _h_jetb_1_W_dR, _h_jetb_1_W_deta, _h_jetb_1_W_dphi;
     Histo1DPtr  _h_jetb_1_jetb_2_dR, _h_jetb_1_jetb_2_deta;
@@ -479,7 +492,7 @@ if (isfinite(bestChi2_W))  {_h_W_chi2->fill(bestChi2_W);}
     Histo1DPtr  _h_jetb_1_l_dphi, _h_jetb_1_l_mass, _h_jetb_1_l2_dR;
     Histo1DPtr  _h_jetb_1_l2_deta, _h_jetb_1_l2_dphi, _h_jetb_1_l2_mass;
     Histo1DPtr _h_jetl_1_jetl_2_dR, _h_jetl_1_jetl_2_deta,_h_jetl_1_jetl_2_dphi;
-    Histo1DPtr _h_Wt_chi2, _h_W_chi2;
+    Histo1DPtr _h_Wt_chi2, _h_W_chi2, _h_W_mass_Wtchi2max1, _h_W_mass_Wchi2max1;    Histo1DPtr _h_W_mass_Wchi2;
   };
 
 
